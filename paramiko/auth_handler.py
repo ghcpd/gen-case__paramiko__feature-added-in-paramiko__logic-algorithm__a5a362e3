@@ -20,6 +20,7 @@
 `.AuthHandler`
 """
 
+import re
 import weakref
 import threading
 import time
@@ -313,23 +314,18 @@ class AuthHandler:
                 key_type
             ),
         )
-        # NOTE re #2017: When the key is an RSA cert and the server did not
-        # send the server-sig-algs extension, fall back to the original
-        # ssh-rsa-cert-v01@openssh.com algorithm. Servers that don't
-        # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support
-        # rsa-sha2 family signature algorithms for certs, and in tandem
-        # with various server bugs it's impossible to fit this into the
-        # rest of the negotiation logic.
-        server_algo_str = u(
-            self.transport.server_extensions.get("server-sig-algs", b(""))
-        )
-        if key_type.endswith("-cert-v01@openssh.com") and not server_algo_str:
+        # NOTE re #2017: When the key is an RSA cert and the remote server is
+        # OpenSSH 7.7 or earlier, always use ssh-rsa-cert-v01@openssh.com.
+        # Those versions of the server won't support rsa-sha2 family sig algos
+        # for certs specifically, and in tandem with various server bugs
+        # regarding server-sig-algs, it's impossible to fit this into the rest
+        # of the logic here.
+        if key_type.endswith("-cert-v01@openssh.com") and re.search(
+            r"-OpenSSH_(?:[1-6]|7\.[0-7])", self.transport.remote_version
+        ):
             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
             self.transport._agreed_pubkey_algorithm = pubkey_algo
-            self._log(
-                DEBUG,
-                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
-            )
+            self._log(DEBUG, "OpenSSH<7.8 + RSA cert = forcing ssh-rsa!")
             self._log(
                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)
             )
@@ -343,6 +339,10 @@ class AuthHandler:
             raise SSHException(
                 "An RSA key was specified, but no RSA pubkey algorithms are configured!"  # noqa
             )
+        # Check for server-sig-algs if supported & sent
+        server_algo_str = u(
+            self.transport.server_extensions.get("server-sig-algs", b(""))
+        )
         pubkey_algo = None
         # Prefer to match against server-sig-algs
         if server_algo_str:
