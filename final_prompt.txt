@@ -1,0 +1,38 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: paramiko/paramiko
+- Local repo: /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_goldeneye_ciyohtg7/repo  (read & edit files here)
+- Docker container: bugbash-c8e22a02  (test here, repo mounted at /repo)
+
+## Problem Statement
+Regression detected: 1 existing test(s) now fail after recent changes.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c8e22a02 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_goldeneye_ciyohtg7/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c8e22a02 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_goldeneye_ciyohtg7/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_goldeneye_ciyohtg7/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c8e22a02 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_goldeneye_ciyohtg7/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
