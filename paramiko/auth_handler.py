@@ -303,6 +303,25 @@ class AuthHandler:
         )
         return pubkey_algo
 
+    def _server_uses_legacy_openssh_rsa_certs(self):
+        remote_version = self.transport.remote_version
+        if "OpenSSH_" not in remote_version:
+            return False
+        version = remote_version.split("OpenSSH_", 1)[1].split(" ", 1)[0]
+        parts = []
+        for chunk in version.split("."):
+            digits = ""
+            for char in chunk:
+                if not char.isdigit():
+                    break
+                digits += char
+            if not digits:
+                break
+            parts.append(int(digits))
+        if len(parts) < 2:
+            return False
+        return tuple(parts[:2]) <= (7, 7)
+
     def _finalize_pubkey_algorithm(self, key_type):
         # Short-circuit for non-RSA keys
         if "rsa" not in key_type:
@@ -323,12 +342,15 @@ class AuthHandler:
         server_algo_str = u(
             self.transport.server_extensions.get("server-sig-algs", b(""))
         )
-        if key_type.endswith("-cert-v01@openssh.com") and not server_algo_str:
+        if key_type.endswith("-cert-v01@openssh.com") and (
+            not server_algo_str
+            or self._server_uses_legacy_openssh_rsa_certs()
+        ):
             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
             self.transport._agreed_pubkey_algorithm = pubkey_algo
             self._log(
                 DEBUG,
-                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
+                "Legacy OpenSSH RSA cert compatibility = forcing ssh-rsa!",
             )
             self._log(
                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)

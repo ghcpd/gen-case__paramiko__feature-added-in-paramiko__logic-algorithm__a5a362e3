@@ -1,0 +1,2359 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `3ac3b637-f5e4-4433-bd4e-e75c111b5306`  
+> - **Started:** 4/27/2026, 11:27:58 AM  
+> - **Duration:** 3m 39s  
+> - **Exported:** 4/27/2026, 11:31:38 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_64c02c82.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_64c02c82.txt.**
+
+/tmp/prompt_64c02c82.txt
+
+<details>
+<summary>39 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo  (read & edit files here)
+8. - Docker container: bugbash-334f8810  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. Regression detected: 1 existing test(s) now fail after recent changes.
+12. 
+13. ## Setup (if needed)
+14. ```bash
+15. docker exec bugbash-334f8810 bash -c "cd /repo && pip install -e ."
+16. ```
+17. 
+18. ## Testing
+19. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo are immediately visible
+20. in the container. No sync step is needed.
+21. ```bash
+22. docker exec bugbash-334f8810 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs"
+23. ```
+24. 
+25. ## Workflow
+26. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo.
+27.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+28. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+29. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo.
+30. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+31.    docker exec bugbash-334f8810 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs"
+32. 5. **Iterate** until all tests pass.
+33. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo && git diff` to output the final patch.
+34. 
+35. IMPORTANT:
+36. - Only modify files necessary to fix the bug.
+37. - Do NOT refactor or change unrelated code.
+38. - Ensure ALL existing tests still pass.
+39.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+I’ve got the failing scenario narrowed to SSH certificate algorithm negotiation, so I’m checking the current behavior and tracing the relevant client/auth code paths before patching.
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `bash`
+
+**Run failing pytest case**
+
+$ docker exec bugbash-334f8810 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs"
+
+<details>
+<summary>205 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... [2518.74041557312]	DEBUG:paramiko.transport:starting thread (client mode): 0xd001bdc0
+[2526.672601699829]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[2527.682304382324]	DEBUG:paramiko.transport:starting thread (server mode): 0xd1469b20
+[2527.9464721679688]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-OpenSSH_7.7
+[2528.036594390869]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-OpenSSH_7.7
+[2528.2862186431885]	INFO:paramiko.transport:Connected (version 2.0, client OpenSSH_7.7)
+[2528.5866260528564]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[2528.9037227630615]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[2529.588222503662]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[2529.712915420532]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+[2529.803991317749]	DEBUG:paramiko.transport:server key: ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa-cert-v01@openssh.com, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com
+[2529.88600730896]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2529.972791671753]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2530.0588607788086]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2530.1458835601807]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2530.224561691284]	DEBUG:paramiko.transport:client compress: none
+[2530.343770980835]	DEBUG:paramiko.transport:server compress: none
+[2530.4296016693115]	DEBUG:paramiko.transport:client lang: <none>
+[2530.5111408233643]	DEBUG:paramiko.transport:server lang: <none>
+[2530.599594116211]	DEBUG:paramiko.transport:kex follows: False
+[2530.6789875030518]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[2530.7769775390625]	DEBUG:paramiko.transport:Strict kex mode: True
+[2530.888080596924]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[2531.001329421997]	DEBUG:paramiko.transport:HostKey: ssh-rsa
+[2531.108617782593]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[2531.212329864502]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[2531.339406967163]	DEBUG:paramiko.transport:Compression: none
+[2531.440258026123]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[2531.658411026001]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[2532.1803092956543]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+[2532.2859287261963]	DEBUG:paramiko.transport:server key: ecdsa-sha2-nistp256, rsa-sha2-512, rsa-sha2-256, ssh-rsa
+[2532.3851108551025]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2532.468318939209]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[2532.663583755493]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2532.7506065368652]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[2532.8426361083984]	DEBUG:paramiko.transport:client compress: none
+[2532.942771911621]	DEBUG:paramiko.transport:server compress: none
+[2533.0262184143066]	DEBUG:paramiko.transport:client lang: <none>
+[2533.0886840820312]	DEBUG:paramiko.transport:server lang: <none>
+[2533.177375793457]	DEBUG:paramiko.transport:kex follows: False
+[2533.264636993408]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[2533.37025642395]	DEBUG:paramiko.transport:Strict kex mode: True
+[2533.4787368774414]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[2533.5659980773926]	DEBUG:paramiko.transport:HostKey: ssh-rsa
+[2533.6761474609375]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[2533.7517261505127]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[2533.803939819336]	DEBUG:paramiko.transport:Compression: none
+[2533.846139907837]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[2535.421848297119]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[2535.5913639068604]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[2536.4906787872314]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[2536.639928817749]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[2537.220001220703]	DEBUG:paramiko.transport:Switch to new keys ...
+[2537.458896636963]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[2537.7261638641357]	DEBUG:paramiko.transport:Switch to new keys ...
+[2537.916421890259]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[2545.675277709961]	DEBUG:paramiko.transport:Trying discovered key b'60733844cb5186657fdedaa22b5a57d5' in /repo/tests/_support/rsa.key
+[2546.0007190704346]	DEBUG:paramiko.transport:Adding public certificate /repo/tests/_support/rsa.key-cert.pub
+[2546.81396484375]	DEBUG:paramiko.transport:Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+[2587.5260829925537]	DEBUG:paramiko.transport:userauth is OK
+[2587.7065658569336]	DEBUG:paramiko.transport:Finalizing pubkey algorithm for key of type 'ssh-rsa-cert-v01@openssh.com'
+[2587.8360271453857]	DEBUG:paramiko.transport:Our pubkey algorithm list: ['rsa-sha2-512', 'rsa-sha2-256', 'ssh-rsa']
+[2587.9287719726562]	DEBUG:paramiko.transport:Server-side algorithm list: ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521', 'rsa-sha2-512', 'rsa-sha2-256', 'ssh-rsa']
+[2588.046073913574]	DEBUG:paramiko.transport:Agreed upon 'rsa-sha2-512' pubkey algorithm
+[2588.9201164245605]	DEBUG:paramiko.transport:Auth request (type=publickey) service=ssh-connection, username=somecertuser
+[2589.3566608428955]	INFO:paramiko.transport:Auth granted (publickey).
+[2589.6923542022705]	INFO:paramiko.transport:Authentication (publickey) successful!
+[2590.040922164917]	DEBUG:paramiko.transport:[chan 0] Max packet in: 32768 bytes
+[2590.5332565307617]	DEBUG:paramiko.transport:[chan 0] Max packet in: 32768 bytes
+[2590.618133544922]	DEBUG:paramiko.transport:[chan 0] Max packet out: 32768 bytes
+[2590.7833576202393]	DEBUG:paramiko.transport:Secsh channel 0 (session) opened.
+[2591.0656452178955]	DEBUG:paramiko.transport:[chan 0] Max packet out: 32768 bytes
+[2591.1881923675537]	DEBUG:paramiko.transport:Secsh channel 0 opened.
+[2592.0324325561523]	DEBUG:paramiko.transport:[chan 0] Sesch channel 0 request ok
+[2592.5145149230957]	DEBUG:paramiko.transport:[chan 0] EOF sent (0)
+[2632.908821105957]	DEBUG:paramiko.transport:[chan 0] EOF received (0)
+[2633.0788135528564]	DEBUG:paramiko.transport:[chan 0] EOF sent (0)
+[2634.204149246216]	DEBUG:paramiko.transport:EOF in transport thread
+[2634.721517562866]	DEBUG:paramiko.transport:[chan 0] EOF received (0)
+[2634.9899768829346]	ERROR:paramiko.transport:Socket exception: Connection reset by peer (104)
+collected 1 item
+
+SSHClient
+
+    old openssh needs ssh rsa for certs not rsa sha2
+
+=================================== FAILURES ===================================
+_____ SSHClientTest.test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 ______
+
+self = <tests.test_client.SSHClientTest testMethod=test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2>
+
+    @requires_sha1_signing
+    def test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2(self):
+>       self._cert_algo_test(ver="7.7", alg="ssh-rsa")
+
+tests/test_client.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_client.SSHClientTest testMethod=test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2>
+ver = '7.7', alg = 'ssh-rsa'
+
+    def _cert_algo_test(self, ver, alg):
+        # Issue #2017; see auth_handler.py
+        self.connect_kwargs["username"] = "somecertuser"  # neuter pw auth
+        self._test_connection(
+            # NOTE: SSHClient is able to take either the key or the cert & will
+            # set up its internals as needed
+            key_filename=_support("rsa.key-cert.pub"),
+            server_name="SSH-2.0-OpenSSH_{}".format(ver),
+        )
+>       assert (
+            self.tc._transport._agreed_pubkey_algorithm
+            == "{}-cert-v01@openssh.com".format(alg)
+        )
+E       AssertionError: assert 'rsa-sha2-512...1@openssh.com' == 'ssh-rsa-cert-v01@openssh.com'
+E         
+E         - ssh-rsa-cert-v01@openssh.com
+E         ? ----
+E         + rsa-sha2-512-cert-v01@openssh.com
+E         ?    +++++++++
+
+tests/test_client.py:362: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    paramiko.transport:transport.py:1938 starting thread (client mode): 0xd001bdc0
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-paramiko_4.0.0
+DEBUG    paramiko.transport:transport.py:1938 starting thread (server mode): 0xd1469b20
+DEBUG    paramiko.transport:transport.py:1938 Local version/idstring: SSH-2.0-OpenSSH_7.7
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-OpenSSH_7.7
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client OpenSSH_7.7)
+DEBUG    paramiko.transport:transport.py:1938 Remote version/idstring: SSH-2.0-paramiko_4.0.0
+INFO     paramiko.transport:transport.py:1938 Connected (version 2.0, client paramiko_4.0.0)
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server key: ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa-cert-v01@openssh.com, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: ssh-rsa
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange possibilities ===
+DEBUG    paramiko.transport:transport.py:1938 kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server key: ecdsa-sha2-nistp256, rsa-sha2-512, rsa-sha2-256, ssh-rsa
+DEBUG    paramiko.transport:transport.py:1938 client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+DEBUG    paramiko.transport:transport.py:1938 client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+DEBUG    paramiko.transport:transport.py:1938 client compress: none
+DEBUG    paramiko.transport:transport.py:1938 server compress: none
+DEBUG    paramiko.transport:transport.py:1938 client lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 server lang: <none>
+DEBUG    paramiko.transport:transport.py:1938 kex follows: False
+DEBUG    paramiko.transport:transport.py:1938 === Key exchange agreements ===
+DEBUG    paramiko.transport:transport.py:1938 Strict kex mode: True
+DEBUG    paramiko.transport:transport.py:1938 Kex: curve25519-sha256@libssh.org
+DEBUG    paramiko.transport:transport.py:1938 HostKey: ssh-rsa
+DEBUG    paramiko.transport:transport.py:1938 Cipher: aes128-ctr
+DEBUG    paramiko.transport:transport.py:1938 MAC: hmac-sha2-256
+DEBUG    paramiko.transport:transport.py:1938 Compression: none
+DEBUG    paramiko.transport:transport.py:1938 === End of kex handshake ===
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Resetting outbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Switch to new keys ...
+DEBUG    paramiko.transport:transport.py:1938 Resetting inbound seqno after NEWKEYS due to strict mode
+DEBUG    paramiko.transport:transport.py:1938 Trying discovered key b'60733844cb5186657fdedaa22b5a57d5' in /repo/tests/_support/rsa.key
+DEBUG    paramiko.transport:transport.py:1938 Adding public certificate /repo/tests/_support/rsa.key-cert.pub
+DEBUG    paramiko.transport:transport.py:1938 Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+DEBUG    paramiko.transport:transport.py:1938 userauth is OK
+DEBUG    paramiko.transport:transport.py:1938 Finalizing pubkey algorithm for key of type 'ssh-rsa-cert-v01@openssh.com'
+DEBUG    paramiko.transport:transport.py:1938 Our pubkey algorithm list: ['rsa-sha2-512', 'rsa-sha2-256', 'ssh-rsa']
+DEBUG    paramiko.transport:transport.py:1938 Server-side algorithm list: ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521', 'rsa-sha2-512', 'rsa-sha2-256', 'ssh-rsa']
+DEBUG    paramiko.transport:transport.py:1938 Agreed upon 'rsa-sha2-512' pubkey algorithm
+DEBUG    paramiko.transport:transport.py:1938 Auth request (type=publickey) service=ssh-connection, username=somecertuser
+INFO     paramiko.transport:transport.py:1938 Auth granted (publickey).
+INFO     paramiko.transport:transport.py:1938 Authentication (publickey) successful!
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] Max packet in: 32768 bytes
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] Max packet in: 32768 bytes
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] Max packet out: 32768 bytes
+DEBUG    paramiko.transport:transport.py:1938 Secsh channel 0 (session) opened.
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] Max packet out: 32768 bytes
+DEBUG    paramiko.transport:transport.py:1938 Secsh channel 0 opened.
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] Sesch channel 0 request ok
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] EOF sent (0)
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] EOF received (0)
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] EOF sent (0)
+DEBUG    paramiko.transport:transport.py:1938 EOF in transport thread
+DEBUG    paramiko.transport:channel.py:1220 [chan 0] EOF received (0)
+ERROR    paramiko.transport:transport.py:1938 Socket exception: Connection reset by peer (104)
+=========================== short test summary info ============================
+FAILED tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.25s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**ssh-rsa|rsa-sha2|cert**
+
+"ssh-rsa|rsa-sha2|cert" in *.py (paramiko)
+
+<details>
+<summary>6 matches</summary>
+
+```
+Output too large to read at once (24.0 KB). Saved to: /tmp/copilot-tool-output-1777289292566-9djqd5.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/client.py:254:              - ``key_filename`` may contain OpenSSH public certificate paths
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/client.py:256:                ``-cert.pub`` are found, they are assumed to match a private
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `bash`
+
+**Check git status**
+
+$ cd /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo && git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### 💬 Copilot
+
+The regression is showing up in pubkey algorithm finalization: certificate-backed RSA auth is being upgraded to `rsa-sha2-*` even for older OpenSSH servers, which likely breaks an old compatibility rule.
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `rg`
+
+**Finalizing pubkey algorithm|_agreed_pubkey_algorithm|server-sig-algs|rsa-sha2|ssh-rsa-cert-v01@openssh.com**
+
+"Finalizing pubkey algorithm|_agreed_pubkey_algorithm|server-sig-algs|rsa-sha2|ssh-rsa-cert-v01@openssh.com" in *.py (paramiko)
+
+<details>
+<summary>35 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/agent.py:53:    "rsa-sha2-256": SSH_AGENT_RSA_SHA2_256,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/agent.py:54:    "rsa-sha2-512": SSH_AGENT_RSA_SHA2_512,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:205:        "rsa-sha2-512",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:206:        "rsa-sha2-256",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:215:        "rsa-sha2-512",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:216:        "rsa-sha2-256",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:315:        "ssh-rsa-cert-v01@openssh.com": RSAKey,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:316:        "rsa-sha2-256": RSAKey,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:317:        "rsa-sha2-256-cert-v01@openssh.com": RSAKey,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:318:        "rsa-sha2-512": RSAKey,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:319:        "rsa-sha2-512-cert-v01@openssh.com": RSAKey,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:857:            self.server_key_dict["rsa-sha2-256"] = key
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:858:            self.server_key_dict["rsa-sha2-512"] = key
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:1401:                    "rsa-sha2-512",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:1402:                    "rsa-sha2-256",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2855:            extensions = {"server-sig-algs": ",".join(self.preferred_pubkeys)}
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:298:        msg = "Server did not send a server-sig-algs list; defaulting to our first preferred algo ({!r})"  # noqa
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:312:            "Finalizing pubkey algorithm for key of type {!r}".format(
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:317:        # send the server-sig-algs extension, fall back to the original
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:318:        # ssh-rsa-cert-v01@openssh.com algorithm. Servers that don't
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:319:        # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:320:        # rsa-sha2 family signature algorithms for certs, and in tandem
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:324:            self.transport.server_extensions.get("server-sig-algs", b(""))
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:327:            pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:328:            self.transport._agreed_pubkey_algorithm = pubkey_algo
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:331:                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:347:        # Prefer to match against server-sig-algs
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:376:        self.transport._agreed_pubkey_algorithm = pubkey_algo
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:1081:        msg = "Server did not send a server-sig-algs list; defaulting to something in our preferred algorithms list"  # noqa
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:42:        "ssh-rsa-cert-v01@openssh.com": hashes.SHA1,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:43:        "rsa-sha2-256": hashes.SHA256,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:44:        "rsa-sha2-256-cert-v01@openssh.com": hashes.SHA256,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:45:        "rsa-sha2-512": hashes.SHA512,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:46:        "rsa-sha2-512-cert-v01@openssh.com": hashes.SHA512,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py:76:                cert_type="ssh-rsa-cert-v01@openssh.com",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. `.AuthHandler`
+21. """
+22. 
+23. import weakref
+24. import threading
+25. import time
+26. 
+27. from paramiko.common import (
+28.     cMSG_SERVICE_REQUEST,
+29.     cMSG_DISCONNECT,
+30.     DISCONNECT_SERVICE_NOT_AVAILABLE,
+31.     DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE,
+32.     cMSG_USERAUTH_REQUEST,
+33.     cMSG_SERVICE_ACCEPT,
+34.     DEBUG,
+35.     AUTH_SUCCESSFUL,
+36.     INFO,
+37.     cMSG_USERAUTH_SUCCESS,
+38.     cMSG_USERAUTH_FAILURE,
+39.     AUTH_PARTIALLY_SUCCESSFUL,
+40.     cMSG_USERAUTH_INFO_REQUEST,
+41.     WARNING,
+42.     AUTH_FAILED,
+43.     cMSG_USERAUTH_PK_OK,
+44.     cMSG_USERAUTH_INFO_RESPONSE,
+45.     MSG_SERVICE_REQUEST,
+46.     MSG_SERVICE_ACCEPT,
+47.     MSG_USERAUTH_REQUEST,
+48.     MSG_USERAUTH_SUCCESS,
+49.     MSG_USERAUTH_FAILURE,
+50.     MSG_USERAUTH_BANNER,
+51.     MSG_USERAUTH_INFO_REQUEST,
+52.     MSG_USERAUTH_INFO_RESPONSE,
+53.     cMSG_USERAUTH_GSSAPI_RESPONSE,
+54.     cMSG_USERAUTH_GSSAPI_TOKEN,
+55.     cMSG_USERAUTH_GSSAPI_MIC,
+56.     MSG_USERAUTH_GSSAPI_RESPONSE,
+57.     MSG_USERAUTH_GSSAPI_TOKEN,
+58.     MSG_USERAUTH_GSSAPI_ERROR,
+59.     MSG_USERAUTH_GSSAPI_ERRTOK,
+60.     MSG_USERAUTH_GSSAPI_MIC,
+61.     MSG_NAMES,
+62.     cMSG_USERAUTH_BANNER,
+63. )
+64. from paramiko.message import Message
+65. from paramiko.util import b, u
+66. from paramiko.ssh_exception import (
+67.     SSHException,
+68.     AuthenticationException,
+69.     BadAuthenticationType,
+70.     PartialAuthentication,
+71. )
+72. from paramiko.server import InteractiveQuery
+73. from paramiko.ssh_gss import GSSAuth, GSS_EXCEPTIONS
+74. 
+75. 
+76. class AuthHandler:
+77.     """
+78.     Internal class to handle the mechanics of authentication.
+79.     """
+80. 
+81.     def __init__(self, transport):
+82.         self.transport = weakref.proxy(transport)
+83.         self.username = None
+84.         self.authenticated = False
+85.         self.auth_event = None
+86.         self.auth_method = ""
+87.         self.banner = None
+88.         self.password = None
+89.         self.private_key = None
+90.         self.interactive_handler = None
+91.         self.submethods = None
+92.         # for server mode:
+93.         self.auth_username = None
+94.         self.auth_fail_count = 0
+95.         # for GSSAPI
+96.         self.gss_host = None
+97.         self.gss_deleg_creds = True
+98. 
+99.     def _log(self, *args):
+100.         return self.transport._log(*args)
+101. 
+102.     def is_authenticated(self):
+103.         return self.authenticated
+104. 
+105.     def get_username(self):
+106.         if self.transport.server_mode:
+107.             return self.auth_username
+108.         else:
+109.             return self.username
+110. 
+111.     def auth_none(self, username, event):
+112.         self.transport.lock.acquire()
+113.         try:
+114.             self.auth_event = event
+115.             self.auth_method = "none"
+116.             self.username = username
+117.             self._request_auth()
+118.         finally:
+119.             self.transport.lock.release()
+120. 
+121.     def auth_publickey(self, username, key, event):
+122.         self.transport.lock.acquire()
+123.         try:
+124.             self.auth_event = event
+125.             self.auth_method = "publickey"
+126.             self.username = username
+127.             self.private_key = key
+128.             self._request_auth()
+129.         finally:
+130.             self.transport.lock.release()
+131. 
+132.     def auth_password(self, username, password, event):
+133.         self.transport.lock.acquire()
+134.         try:
+135.             self.auth_event = event
+136.             self.auth_method = "password"
+137.             self.username = username
+138.             self.password = password
+139.             self._request_auth()
+140.         finally:
+141.             self.transport.lock.release()
+142. 
+143.     def auth_interactive(self, username, handler, event, submethods=""):
+144.         """
+145.         response_list = handler(title, instructions, prompt_list)
+146.         """
+147.         self.transport.lock.acquire()
+148.         try:
+149.             self.auth_event = event
+150.             self.auth_method = "keyboard-interactive"
+151.             self.username = username
+152.             self.interactive_handler = handler
+153.             self.submethods = submethods
+154.             self._request_auth()
+155.         finally:
+156.             self.transport.lock.release()
+157. 
+158.     def auth_gssapi_with_mic(self, username, gss_host, gss_deleg_creds, event):
+159.         self.transport.lock.acquire()
+160.         try:
+161.             self.auth_event = event
+162.             self.auth_method = "gssapi-with-mic"
+163.             self.username = username
+164.             self.gss_host = gss_host
+165.             self.gss_deleg_creds = gss_deleg_creds
+166.             self._request_auth()
+167.         finally:
+168.             self.transport.lock.release()
+169. 
+170.     def auth_gssapi_keyex(self, username, event):
+171.         self.transport.lock.acquire()
+172.         try:
+173.             self.auth_event = event
+174.             self.auth_method = "gssapi-keyex"
+175.             self.username = username
+176.             self._request_auth()
+177.         finally:
+178.             self.transport.lock.release()
+179. 
+180.     def abort(self):
+181.         if self.auth_event is not None:
+182.             self.auth_event.set()
+183. 
+184.     # ...internals...
+185. 
+186.     def _request_auth(self):
+187.         m = Message()
+188.         m.add_byte(cMSG_SERVICE_REQUEST)
+189.         m.add_string("ssh-userauth")
+190.         self.transport._send_message(m)
+191. 
+192.     def _disconnect_service_not_available(self):
+193.         m = Message()
+194.         m.add_byte(cMSG_DISCONNECT)
+195.         m.add_int(DISCONNECT_SERVICE_NOT_AVAILABLE)
+196.         m.add_string("Service not available")
+197.         m.add_string("en")
+198.         self.transport._send_message(m)
+199.         self.transport.close()
+200. 
+201.     def _disconnect_no_more_auth(self):
+202.         m = Message()
+203.         m.add_byte(cMSG_DISCONNECT)
+204.         m.add_int(DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE)
+205.         m.add_string("No more auth methods available")
+206.         m.add_string("en")
+207.         self.transport._send_message(m)
+208.         self.transport.close()
+209. 
+210.     def _get_key_type_and_bits(self, key):
+211.         """
+212.         Given any key, return its type/algorithm & bits-to-sign.
+213. 
+214.         Intended for input to or verification of, key signatures.
+215.         """
+216.         # Use certificate contents, if available, plain pubkey otherwise
+217.         if key.public_blob:
+218.             return key.public_blob.key_type, key.public_blob.key_blob
+219.         else:
+220.             return key.get_name(), key
+221. 
+222.     def _get_session_blob(self, key, service, username, algorithm):
+223.         m = Message()
+224.         m.add_string(self.transport.session_id)
+225.         m.add_byte(cMSG_USERAUTH_REQUEST)
+226.         m.add_string(username)
+227.         m.add_string(service)
+228.         m.add_string("publickey")
+229.         m.add_boolean(True)
+230.         _, bits = self._get_key_type_and_bits(key)
+231.         m.add_string(algorithm)
+232.         m.add_string(bits)
+233.         return m.asbytes()
+234. 
+235.     def wait_for_response(self, event):
+236.         max_ts = None
+237.         if self.transport.auth_timeout is not None:
+238.             max_ts = time.time() + self.transport.auth_timeout
+239.         while True:
+240.             event.wait(0.1)
+241.             if not self.transport.is_active():
+242.                 e = self.transport.get_exception()
+243.                 if (e is None) or issubclass(e.__class__, EOFError):
+244.                     e = AuthenticationException(
+245.                         "Authentication failed: transport shut down or saw EOF"
+246.                     )
+247.                 raise e
+248.             if event.is_set():
+249.                 break
+250.             if max_ts is not None and max_ts <= time.time():
+251.                 raise AuthenticationException("Authentication timeout.")
+252. 
+253.         if not self.is_authenticated():
+254.             e = self.transport.get_exception()
+255.             if e is None:
+256.                 e = AuthenticationException("Authentication failed.")
+257.             # this is horrible.  Python Exception isn't yet descended from
+258.             # object, so type(e) won't work. :(
+259.             # TODO 4.0: lol. just lmao.
+260.             if issubclass(e.__class__, PartialAuthentication):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py (lines 260-520)
+
+<details>
+<summary>261 lines</summary>
+
+```
+260.             if issubclass(e.__class__, PartialAuthentication):
+261.                 return e.allowed_types
+262.             raise e
+263.         return []
+264. 
+265.     def _parse_service_request(self, m):
+266.         service = m.get_text()
+267.         if self.transport.server_mode and (service == "ssh-userauth"):
+268.             # accepted
+269.             m = Message()
+270.             m.add_byte(cMSG_SERVICE_ACCEPT)
+271.             m.add_string(service)
+272.             self.transport._send_message(m)
+273.             banner, language = self.transport.server_object.get_banner()
+274.             if banner:
+275.                 m = Message()
+276.                 m.add_byte(cMSG_USERAUTH_BANNER)
+277.                 m.add_string(banner)
+278.                 m.add_string(language)
+279.                 self.transport._send_message(m)
+280.             return
+281.         # dunno this one
+282.         self._disconnect_service_not_available()
+283. 
+284.     def _generate_key_from_request(self, algorithm, keyblob):
+285.         # For use in server mode.
+286.         options = self.transport.preferred_pubkeys
+287.         if algorithm.replace("-cert-v01@openssh.com", "") not in options:
+288.             err = (
+289.                 "Auth rejected: pubkey algorithm '{}' unsupported or disabled"
+290.             )
+291.             self._log(INFO, err.format(algorithm))
+292.             return None
+293.         return self.transport._key_info[algorithm](Message(keyblob))
+294. 
+295.     def _choose_fallback_pubkey_algorithm(self, key_type, my_algos):
+296.         # Fallback: first one in our (possibly tweaked by caller) list
+297.         pubkey_algo = my_algos[0]
+298.         msg = "Server did not send a server-sig-algs list; defaulting to our first preferred algo ({!r})"  # noqa
+299.         self._log(DEBUG, msg.format(pubkey_algo))
+300.         self._log(
+301.             DEBUG,
+302.             "NOTE: you may use the 'disabled_algorithms' SSHClient/Transport init kwarg to disable that or other algorithms if your server does not support them!",  # noqa
+303.         )
+304.         return pubkey_algo
+305. 
+306.     def _finalize_pubkey_algorithm(self, key_type):
+307.         # Short-circuit for non-RSA keys
+308.         if "rsa" not in key_type:
+309.             return key_type
+310.         self._log(
+311.             DEBUG,
+312.             "Finalizing pubkey algorithm for key of type {!r}".format(
+313.                 key_type
+314.             ),
+315.         )
+316.         # NOTE re #2017: When the key is an RSA cert and the server did not
+317.         # send the server-sig-algs extension, fall back to the original
+318.         # ssh-rsa-cert-v01@openssh.com algorithm. Servers that don't
+319.         # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support
+320.         # rsa-sha2 family signature algorithms for certs, and in tandem
+321.         # with various server bugs it's impossible to fit this into the
+322.         # rest of the negotiation logic.
+323.         server_algo_str = u(
+324.             self.transport.server_extensions.get("server-sig-algs", b(""))
+325.         )
+326.         if key_type.endswith("-cert-v01@openssh.com") and not server_algo_str:
+327.             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
+328.             self.transport._agreed_pubkey_algorithm = pubkey_algo
+329.             self._log(
+330.                 DEBUG,
+331.                 "No server-sig-algs + RSA cert = forcing ssh-rsa!",
+332.             )
+333.             self._log(
+334.                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)
+335.             )
+336.             return pubkey_algo
+337.         # Normal attempts to handshake follow from here.
+338.         # Only consider RSA algos from our list, lest we agree on another!
+339.         my_algos = [x for x in self.transport.preferred_pubkeys if "rsa" in x]
+340.         self._log(DEBUG, "Our pubkey algorithm list: {}".format(my_algos))
+341.         # Short-circuit negatively if user disabled all RSA algos (heh)
+342.         if not my_algos:
+343.             raise SSHException(
+344.                 "An RSA key was specified, but no RSA pubkey algorithms are configured!"  # noqa
+345.             )
+346.         pubkey_algo = None
+347.         # Prefer to match against server-sig-algs
+348.         if server_algo_str:
+349.             server_algos = server_algo_str.split(",")
+350.             self._log(
+351.                 DEBUG, "Server-side algorithm list: {}".format(server_algos)
+352.             )
+353.             # Only use algos from our list that the server likes, in our own
+354.             # preference order. (NOTE: purposefully using same style as in
+355.             # Transport...expect to refactor later)
+356.             agreement = list(filter(server_algos.__contains__, my_algos))
+357.             if agreement:
+358.                 pubkey_algo = agreement[0]
+359.                 self._log(
+360.                     DEBUG,
+361.                     "Agreed upon {!r} pubkey algorithm".format(pubkey_algo),
+362.                 )
+363.             else:
+364.                 self._log(DEBUG, "No common pubkey algorithms exist! Dying.")
+365.                 # TODO: MAY want to use IncompatiblePeer again here but that's
+366.                 # technically for initial key exchange, not pubkey auth.
+367.                 err = "Unable to agree on a pubkey algorithm for signing a {!r} key!"  # noqa
+368.                 raise AuthenticationException(err.format(key_type))
+369.         # Fallback to something based purely on the key & our configuration
+370.         else:
+371.             pubkey_algo = self._choose_fallback_pubkey_algorithm(
+372.                 key_type, my_algos
+373.             )
+374.         if key_type.endswith("-cert-v01@openssh.com"):
+375.             pubkey_algo += "-cert-v01@openssh.com"
+376.         self.transport._agreed_pubkey_algorithm = pubkey_algo
+377.         return pubkey_algo
+378. 
+379.     def _parse_service_accept(self, m):
+380.         service = m.get_text()
+381.         if service == "ssh-userauth":
+382.             self._log(DEBUG, "userauth is OK")
+383.             m = Message()
+384.             m.add_byte(cMSG_USERAUTH_REQUEST)
+385.             m.add_string(self.username)
+386.             m.add_string("ssh-connection")
+387.             m.add_string(self.auth_method)
+388.             if self.auth_method == "password":
+389.                 m.add_boolean(False)
+390.                 password = b(self.password)
+391.                 m.add_string(password)
+392.             elif self.auth_method == "publickey":
+393.                 m.add_boolean(True)
+394.                 key_type, bits = self._get_key_type_and_bits(self.private_key)
+395.                 algorithm = self._finalize_pubkey_algorithm(key_type)
+396.                 m.add_string(algorithm)
+397.                 m.add_string(bits)
+398.                 blob = self._get_session_blob(
+399.                     self.private_key,
+400.                     "ssh-connection",
+401.                     self.username,
+402.                     algorithm,
+403.                 )
+404.                 sig = self.private_key.sign_ssh_data(blob, algorithm)
+405.                 m.add_string(sig)
+406.             elif self.auth_method == "keyboard-interactive":
+407.                 m.add_string("")
+408.                 m.add_string(self.submethods)
+409.             elif self.auth_method == "gssapi-with-mic":
+410.                 sshgss = GSSAuth(self.auth_method, self.gss_deleg_creds)
+411.                 m.add_bytes(sshgss.ssh_gss_oids())
+412.                 # send the supported GSSAPI OIDs to the server
+413.                 self.transport._send_message(m)
+414.                 ptype, m = self.transport.packetizer.read_message()
+415.                 if ptype == MSG_USERAUTH_BANNER:
+416.                     self._parse_userauth_banner(m)
+417.                     ptype, m = self.transport.packetizer.read_message()
+418.                 if ptype == MSG_USERAUTH_GSSAPI_RESPONSE:
+419.                     # Read the mechanism selected by the server. We send just
+420.                     # the Kerberos V5 OID, so the server can only respond with
+421.                     # this OID.
+422.                     mech = m.get_string()
+423.                     m = Message()
+424.                     m.add_byte(cMSG_USERAUTH_GSSAPI_TOKEN)
+425.                     try:
+426.                         m.add_string(
+427.                             sshgss.ssh_init_sec_context(
+428.                                 self.gss_host, mech, self.username
+429.                             )
+430.                         )
+431.                     except GSS_EXCEPTIONS as e:
+432.                         return self._handle_local_gss_failure(e)
+433.                     self.transport._send_message(m)
+434.                     while True:
+435.                         ptype, m = self.transport.packetizer.read_message()
+436.                         if ptype == MSG_USERAUTH_GSSAPI_TOKEN:
+437.                             srv_token = m.get_string()
+438.                             try:
+439.                                 next_token = sshgss.ssh_init_sec_context(
+440.                                     self.gss_host,
+441.                                     mech,
+442.                                     self.username,
+443.                                     srv_token,
+444.                                 )
+445.                             except GSS_EXCEPTIONS as e:
+446.                                 return self._handle_local_gss_failure(e)
+447.                             # After this step the GSSAPI should not return any
+448.                             # token. If it does, we keep sending the token to
+449.                             # the server until no more token is returned.
+450.                             if next_token is None:
+451.                                 break
+452.                             else:
+453.                                 m = Message()
+454.                                 m.add_byte(cMSG_USERAUTH_GSSAPI_TOKEN)
+455.                                 m.add_string(next_token)
+456.                                 self.transport.send_message(m)
+457.                     else:
+458.                         raise SSHException(
+459.                             "Received Package: {}".format(MSG_NAMES[ptype])
+460.                         )
+461.                     m = Message()
+462.                     m.add_byte(cMSG_USERAUTH_GSSAPI_MIC)
+463.                     # send the MIC to the server
+464.                     m.add_string(sshgss.ssh_get_mic(self.transport.session_id))
+465.                 elif ptype == MSG_USERAUTH_GSSAPI_ERRTOK:
+466.                     # RFC 4462 says we are not required to implement GSS-API
+467.                     # error messages.
+468.                     # See RFC 4462 Section 3.8 in
+469.                     # http://www.ietf.org/rfc/rfc4462.txt
+470.                     raise SSHException("Server returned an error token")
+471.                 elif ptype == MSG_USERAUTH_GSSAPI_ERROR:
+472.                     maj_status = m.get_int()
+473.                     min_status = m.get_int()
+474.                     err_msg = m.get_string()
+475.                     m.get_string()  # Lang tag - discarded
+476.                     raise SSHException(
+477.                         """GSS-API Error:
+478. Major Status: {}
+479. Minor Status: {}
+480. Error Message: {}
+481. """.format(
+482.                             maj_status, min_status, err_msg
+483.                         )
+484.                     )
+485.                 elif ptype == MSG_USERAUTH_FAILURE:
+486.                     self._parse_userauth_failure(m)
+487.                     return
+488.                 else:
+489.                     raise SSHException(
+490.                         "Received Package: {}".format(MSG_NAMES[ptype])
+491.                     )
+492.             elif (
+493.                 self.auth_method == "gssapi-keyex"
+494.                 and self.transport.gss_kex_used
+495.             ):
+496.                 kexgss = self.transport.kexgss_ctxt
+497.                 kexgss.set_username(self.username)
+498.                 mic_token = kexgss.ssh_get_mic(self.transport.session_id)
+499.                 m.add_string(mic_token)
+500.             elif self.auth_method == "none":
+501.                 pass
+502.             else:
+503.                 raise SSHException(
+504.                     'Unknown auth method "{}"'.format(self.auth_method)
+505.                 )
+506.             self.transport._send_message(m)
+507.         else:
+508.             self._log(
+509.                 DEBUG, 'Service request "{}" accepted (?)'.format(service)
+510.             )
+511. 
+512.     def _send_auth_result(self, username, method, result):
+513.         # okay, send result
+514.         m = Message()
+515.         if result == AUTH_SUCCESSFUL:
+516.             self._log(INFO, "Auth granted ({}).".format(method))
+517.             m.add_byte(cMSG_USERAUTH_SUCCESS)
+518.             self.authenticated = True
+519.         else:
+520.             self._log(INFO, "Auth rejected ({}).".format(method))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+3. #
+4. # This file is part of paramiko.
+5. #
+6. # Paramiko is free software; you can redistribute it and/or modify it under the
+7. # terms of the GNU Lesser General Public License as published by the Free
+8. # Software Foundation; either version 2.1 of the License, or (at your option)
+9. # any later version.
+10. #
+11. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+12. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+13. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+14. # details.
+15. #
+16. # You should have received a copy of the GNU Lesser General Public License
+17. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+18. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+19. 
+20. """
+21. Core protocol implementation
+22. """
+23. 
+24. import os
+25. import socket
+26. import sys
+27. import threading
+28. import time
+29. import weakref
+30. from hashlib import md5, sha1, sha256, sha512
+31. 
+32. from cryptography.hazmat.backends import default_backend
+33. from cryptography.hazmat.primitives.ciphers import (
+34.     algorithms,
+35.     Cipher,
+36.     modes,
+37.     aead,
+38. )
+39. 
+40. import paramiko
+41. from paramiko import util
+42. from paramiko.auth_handler import AuthHandler, AuthOnlyHandler
+43. from paramiko.ssh_gss import GSSAuth
+44. from paramiko.channel import Channel
+45. from paramiko.common import (
+46.     xffffffff,
+47.     cMSG_CHANNEL_OPEN,
+48.     cMSG_IGNORE,
+49.     cMSG_GLOBAL_REQUEST,
+50.     DEBUG,
+51.     MSG_KEXINIT,
+52.     MSG_IGNORE,
+53.     MSG_DISCONNECT,
+54.     MSG_DEBUG,
+55.     ERROR,
+56.     WARNING,
+57.     cMSG_UNIMPLEMENTED,
+58.     INFO,
+59.     cMSG_KEXINIT,
+60.     cMSG_NEWKEYS,
+61.     MSG_NEWKEYS,
+62.     cMSG_REQUEST_SUCCESS,
+63.     cMSG_REQUEST_FAILURE,
+64.     CONNECTION_FAILED_CODE,
+65.     OPEN_FAILED_ADMINISTRATIVELY_PROHIBITED,
+66.     OPEN_SUCCEEDED,
+67.     cMSG_CHANNEL_OPEN_FAILURE,
+68.     cMSG_CHANNEL_OPEN_SUCCESS,
+69.     MSG_GLOBAL_REQUEST,
+70.     MSG_REQUEST_SUCCESS,
+71.     MSG_REQUEST_FAILURE,
+72.     cMSG_SERVICE_REQUEST,
+73.     MSG_SERVICE_ACCEPT,
+74.     MSG_CHANNEL_OPEN_SUCCESS,
+75.     MSG_CHANNEL_OPEN_FAILURE,
+76.     MSG_CHANNEL_OPEN,
+77.     MSG_CHANNEL_SUCCESS,
+78.     MSG_CHANNEL_FAILURE,
+79.     MSG_CHANNEL_DATA,
+80.     MSG_CHANNEL_EXTENDED_DATA,
+81.     MSG_CHANNEL_WINDOW_ADJUST,
+82.     MSG_CHANNEL_REQUEST,
+83.     MSG_CHANNEL_EOF,
+84.     MSG_CHANNEL_CLOSE,
+85.     MIN_WINDOW_SIZE,
+86.     MIN_PACKET_SIZE,
+87.     MAX_WINDOW_SIZE,
+88.     DEFAULT_WINDOW_SIZE,
+89.     DEFAULT_MAX_PACKET_SIZE,
+90.     HIGHEST_USERAUTH_MESSAGE_ID,
+91.     MSG_UNIMPLEMENTED,
+92.     MSG_NAMES,
+93.     MSG_EXT_INFO,
+94.     cMSG_EXT_INFO,
+95.     byte_ord,
+96. )
+97. from paramiko.compress import ZlibCompressor, ZlibDecompressor
+98. from paramiko.ed25519key import Ed25519Key
+99. from paramiko.kex_curve25519 import KexCurve25519
+100. from paramiko.kex_gex import KexGex, KexGexSHA256
+101. from paramiko.kex_group1 import KexGroup1
+102. from paramiko.kex_group14 import KexGroup14, KexGroup14SHA256
+103. from paramiko.kex_group16 import KexGroup16SHA512
+104. from paramiko.kex_ecdh_nist import KexNistp256, KexNistp384, KexNistp521
+105. from paramiko.kex_gss import KexGSSGex, KexGSSGroup1, KexGSSGroup14
+106. from paramiko.message import Message
+107. from paramiko.packet import Packetizer, NeedRekeyException
+108. from paramiko.primes import ModulusPack
+109. from paramiko.rsakey import RSAKey
+110. from paramiko.ecdsakey import ECDSAKey
+111. from paramiko.server import ServerInterface
+112. from paramiko.sftp_client import SFTPClient
+113. from paramiko.ssh_exception import (
+114.     BadAuthenticationType,
+115.     ChannelException,
+116.     IncompatiblePeer,
+117.     MessageOrderError,
+118.     ProxyCommandFailure,
+119.     SSHException,
+120. )
+121. from paramiko.util import (
+122.     ClosingContextManager,
+123.     clamp_value,
+124.     b,
+125. )
+126. 
+127. 
+128. # TripleDES is moving from `cryptography.hazmat.primitives.ciphers.algorithms`
+129. # in cryptography>=43.0.0 to `cryptography.hazmat.decrepit.ciphers.algorithms`
+130. # It will be removed from `cryptography.hazmat.primitives.ciphers.algorithms`
+131. # in cryptography==48.0.0.
+132. #
+133. # Source References:
+134. # - https://github.com/pyca/cryptography/commit/722a6393e61b3ac
+135. # - https://github.com/pyca/cryptography/pull/11407/files
+136. try:
+137.     from cryptography.hazmat.decrepit.ciphers.algorithms import TripleDES
+138. except ImportError:
+139.     from cryptography.hazmat.primitives.ciphers.algorithms import TripleDES
+140. 
+141. 
+142. # for thread cleanup
+143. _active_threads = []
+144. 
+145. 
+146. def _join_lingering_threads():
+147.     for thr in _active_threads:
+148.         thr.stop_thread()
+149. 
+150. 
+151. import atexit
+152. 
+153. atexit.register(_join_lingering_threads)
+154. 
+155. 
+156. class Transport(threading.Thread, ClosingContextManager):
+157.     """
+158.     An SSH Transport attaches to a stream (usually a socket), negotiates an
+159.     encrypted session, authenticates, and then creates stream tunnels, called
+160.     `channels <.Channel>`, across the session.  Multiple channels can be
+161.     multiplexed across a single session (and often are, in the case of port
+162.     forwardings).
+163. 
+164.     Instances of this class may be used as context managers.
+165.     """
+166. 
+167.     _ENCRYPT = object()
+168.     _DECRYPT = object()
+169. 
+170.     _PROTO_ID = "2.0"
+171.     _CLIENT_ID = "paramiko_{}".format(paramiko.__version__)
+172. 
+173.     # These tuples of algorithm identifiers are in preference order; do not
+174.     # reorder without reason!
+175.     # NOTE: if you need to modify these, we suggest leveraging the
+176.     # `disabled_algorithms` constructor argument (also available in SSHClient)
+177.     # instead of monkeypatching or subclassing.
+178.     _preferred_ciphers = (
+179.         "aes128-ctr",
+180.         "aes192-ctr",
+181.         "aes256-ctr",
+182.         "aes128-cbc",
+183.         "aes192-cbc",
+184.         "aes256-cbc",
+185.         "3des-cbc",
+186.         "aes128-gcm@openssh.com",
+187.         "aes256-gcm@openssh.com",
+188.     )
+189.     _preferred_macs = (
+190.         "hmac-sha2-256",
+191.         "hmac-sha2-512",
+192.         "hmac-sha2-256-etm@openssh.com",
+193.         "hmac-sha2-512-etm@openssh.com",
+194.         "hmac-sha1",
+195.         "hmac-md5",
+196.         "hmac-sha1-96",
+197.         "hmac-md5-96",
+198.     )
+199.     # ~= HostKeyAlgorithms in OpenSSH land
+200.     _preferred_keys = (
+201.         "ssh-ed25519",
+202.         "ecdsa-sha2-nistp256",
+203.         "ecdsa-sha2-nistp384",
+204.         "ecdsa-sha2-nistp521",
+205.         "rsa-sha2-512",
+206.         "rsa-sha2-256",
+207.         "ssh-rsa",
+208.     )
+209.     # ~= PubKeyAcceptedAlgorithms
+210.     _preferred_pubkeys = (
+211.         "ssh-ed25519",
+212.         "ecdsa-sha2-nistp256",
+213.         "ecdsa-sha2-nistp384",
+214.         "ecdsa-sha2-nistp521",
+215.         "rsa-sha2-512",
+216.         "rsa-sha2-256",
+217.         "ssh-rsa",
+218.     )
+219.     _preferred_kex = (
+220.         "ecdh-sha2-nistp256",
+221.         "ecdh-sha2-nistp384",
+222.         "ecdh-sha2-nistp521",
+223.         "diffie-hellman-group16-sha512",
+224.         "diffie-hellman-group-exchange-sha256",
+225.         "diffie-hellman-group14-sha256",
+226.         "diffie-hellman-group-exchange-sha1",
+227.         "diffie-hellman-group14-sha1",
+228.         "diffie-hellman-group1-sha1",
+229.     )
+230.     if KexCurve25519.is_available():
+231.         _preferred_kex = ("curve25519-sha256@libssh.org",) + _preferred_kex
+232.     _preferred_gsskex = (
+233.         "gss-gex-sha1-toWM5Slw5Ew8Mqkay+al2g==",
+234.         "gss-group14-sha1-toWM5Slw5Ew8Mqkay+al2g==",
+235.         "gss-group1-sha1-toWM5Slw5Ew8Mqkay+al2g==",
+236.     )
+237.     _preferred_compression = ("none",)
+238. 
+239.     _cipher_info = {
+240.         "aes128-ctr": {
+241.             "class": algorithms.AES,
+242.             "mode": modes.CTR,
+243.             "block-size": 16,
+244.             "key-size": 16,
+245.         },
+246.         "aes192-ctr": {
+247.             "class": algorithms.AES,
+248.             "mode": modes.CTR,
+249.             "block-size": 16,
+250.             "key-size": 24,
+251.         },
+252.         "aes256-ctr": {
+253.             "class": algorithms.AES,
+254.             "mode": modes.CTR,
+255.             "block-size": 16,
+256.             "key-size": 32,
+257.         },
+258.         "aes128-cbc": {
+259.             "class": algorithms.AES,
+260.             "mode": modes.CBC,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `rg`
+
+**server_extensions|server-sig-algs|_remote_version|OpenSSH_|ext-info**
+
+"server_extensions|server-sig-algs|_remote_version|OpenSSH_|ext-info" in *.py (paramiko)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:460:        self.server_extensions = {}
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2441:            kex_algos.append("ext-info-c")
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2443:        # Similar to ext-info, but used in both server modes, so done outside
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2529:        # Record, and strip out, ext-info and/or strict-kex non-algorithms
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2534:            if algo.startswith("ext-info-"):
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2853:            and self._remote_ext_info == "ext-info-c"
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2855:            extensions = {"server-sig-algs": ",".join(self.preferred_pubkeys)}
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2890:        self.server_extensions = extensions
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:298:        msg = "Server did not send a server-sig-algs list; defaulting to our first preferred algo ({!r})"  # noqa
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:317:        # send the server-sig-algs extension, fall back to the original
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:319:        # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:324:            self.transport.server_extensions.get("server-sig-algs", b(""))
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:331:                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:347:        # Prefer to match against server-sig-algs
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:1081:        msg = "Server did not send a server-sig-algs list; defaulting to something in our preferred algorithms list"  # noqa
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/common.py:136:    MSG_EXT_INFO: "ext-info",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 1360-1465)
+
+<details>
+<summary>106 lines</summary>
+
+```
+1360. 
+1361.         .. note::
+1362.             If you fail to supply a password or private key, this method may
+1363.             succeed, but a subsequent `open_channel` or `open_session` call may
+1364.             fail because you haven't authenticated yet.
+1365. 
+1366.         :param .PKey hostkey:
+1367.             the host key expected from the server, or ``None`` if you don't
+1368.             want to do host key verification.
+1369.         :param str username: the username to authenticate as.
+1370.         :param str password:
+1371.             a password to use for authentication, if you want to use password
+1372.             authentication; otherwise ``None``.
+1373.         :param .PKey pkey:
+1374.             a private key to use for authentication, if you want to use private
+1375.             key authentication; otherwise ``None``.
+1376.         :param str gss_host:
+1377.             The target's name in the kerberos database. Default: hostname
+1378.         :param bool gss_auth:
+1379.             ``True`` if you want to use GSS-API authentication.
+1380.         :param bool gss_kex:
+1381.             Perform GSS-API Key Exchange and user authentication.
+1382.         :param bool gss_deleg_creds:
+1383.             Whether to delegate GSS-API client credentials.
+1384.         :param gss_trust_dns:
+1385.             Indicates whether or not the DNS is trusted to securely
+1386.             canonicalize the name of the host being connected to (default
+1387.             ``True``).
+1388. 
+1389.         :raises: `.SSHException` -- if the SSH2 negotiation fails, the host key
+1390.             supplied by the server is incorrect, or authentication fails.
+1391. 
+1392.         .. versionchanged:: 2.3
+1393.             Added the ``gss_trust_dns`` argument.
+1394.         """
+1395.         if hostkey is not None:
+1396.             # TODO: a more robust implementation would be to ask each key class
+1397.             # for its nameS plural, and just use that.
+1398.             # TODO: that could be used in a bunch of other spots too
+1399.             if isinstance(hostkey, RSAKey):
+1400.                 self._preferred_keys = [
+1401.                     "rsa-sha2-512",
+1402.                     "rsa-sha2-256",
+1403.                     "ssh-rsa",
+1404.                 ]
+1405.             else:
+1406.                 self._preferred_keys = [hostkey.get_name()]
+1407. 
+1408.         self.set_gss_host(
+1409.             gss_host=gss_host,
+1410.             trust_dns=gss_trust_dns,
+1411.             gssapi_requested=gss_kex or gss_auth,
+1412.         )
+1413. 
+1414.         self.start_client()
+1415. 
+1416.         # check host key if we were given one
+1417.         # If GSS-API Key Exchange was performed, we are not required to check
+1418.         # the host key.
+1419.         if (hostkey is not None) and not gss_kex:
+1420.             key = self.get_remote_server_key()
+1421.             if (
+1422.                 key.get_name() != hostkey.get_name()
+1423.                 or key.asbytes() != hostkey.asbytes()
+1424.             ):
+1425.                 self._log(DEBUG, "Bad host key from server")
+1426.                 self._log(
+1427.                     DEBUG,
+1428.                     "Expected: {}: {}".format(
+1429.                         hostkey.get_name(), repr(hostkey.asbytes())
+1430.                     ),
+1431.                 )
+1432.                 self._log(
+1433.                     DEBUG,
+1434.                     "Got     : {}: {}".format(
+1435.                         key.get_name(), repr(key.asbytes())
+1436.                     ),
+1437.                 )
+1438.                 raise SSHException("Bad host key from server")
+1439.             self._log(
+1440.                 DEBUG, "Host key verified ({})".format(hostkey.get_name())
+1441.             )
+1442. 
+1443.         if (pkey is not None) or (password is not None) or gss_auth or gss_kex:
+1444.             if gss_auth:
+1445.                 self._log(
+1446.                     DEBUG, "Attempting GSS-API auth... (gssapi-with-mic)"
+1447.                 )  # noqa
+1448.                 self.auth_gssapi_with_mic(
+1449.                     username, self.gss_host, gss_deleg_creds
+1450.                 )
+1451.             elif gss_kex:
+1452.                 self._log(DEBUG, "Attempting GSS-API auth... (gssapi-keyex)")
+1453.                 self.auth_gssapi_keyex(username)
+1454.             elif pkey is not None:
+1455.                 self._log(DEBUG, "Attempting public-key auth...")
+1456.                 self.auth_publickey(username, pkey)
+1457.             else:
+1458.                 self._log(DEBUG, "Attempting password auth...")
+1459.                 self.auth_password(username, password)
+1460. 
+1461.         return
+1462. 
+1463.     def get_exception(self):
+1464.         """
+1465.         Return any exception that happened during the last server request.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 2820-2885)
+
+<details>
+<summary>66 lines</summary>
+
+```
+2820.         mac_engine = self._mac_info[self.local_mac]["class"]
+2821.         # initial mac keys are done in the hash's natural size (not the
+2822.         # potentially truncated transmission size)
+2823.         if self.server_mode:
+2824.             mac_key = self._compute_key("F", mac_engine().digest_size)
+2825.         else:
+2826.             mac_key = self._compute_key("E", mac_engine().digest_size)
+2827.         sdctr = self.local_cipher.endswith("-ctr")
+2828. 
+2829.         self.packetizer.set_outbound_cipher(
+2830.             block_engine=engine,
+2831.             block_size=block_size,
+2832.             mac_engine=None if aead else mac_engine,
+2833.             mac_size=16 if aead else mac_size,
+2834.             mac_key=None if aead else mac_key,
+2835.             sdctr=sdctr,
+2836.             etm=etm,
+2837.             aead=aead,
+2838.             iv_out=iv_out if aead else None,
+2839.         )
+2840. 
+2841.         compress_out = self._compression_info[self.local_compression][0]
+2842.         if compress_out is not None and (
+2843.             self.local_compression != "zlib@openssh.com" or self.authenticated
+2844.         ):
+2845.             self._log(DEBUG, "Switching on outbound compression ...")
+2846.             self.packetizer.set_outbound_compressor(compress_out())
+2847.         if not self.packetizer.need_rekey():
+2848.             self.in_kex = False
+2849.         # If client indicated extension support, send that packet immediately
+2850.         if (
+2851.             self.server_mode
+2852.             and self.server_sig_algs
+2853.             and self._remote_ext_info == "ext-info-c"
+2854.         ):
+2855.             extensions = {"server-sig-algs": ",".join(self.preferred_pubkeys)}
+2856.             m = Message()
+2857.             m.add_byte(cMSG_EXT_INFO)
+2858.             m.add_int(len(extensions))
+2859.             for name, value in sorted(extensions.items()):
+2860.                 m.add_string(name)
+2861.                 m.add_string(value)
+2862.             self._send_message(m)
+2863.         # we always expect to receive NEWKEYS now
+2864.         self._expect_packet(MSG_NEWKEYS)
+2865. 
+2866.     def _auth_trigger(self):
+2867.         self.authenticated = True
+2868.         # delayed initiation of compression
+2869.         if self.local_compression == "zlib@openssh.com":
+2870.             compress_out = self._compression_info[self.local_compression][0]
+2871.             self._log(DEBUG, "Switching on outbound compression ...")
+2872.             self.packetizer.set_outbound_compressor(compress_out())
+2873.         if self.remote_compression == "zlib@openssh.com":
+2874.             compress_in = self._compression_info[self.remote_compression][1]
+2875.             self._log(DEBUG, "Switching on inbound compression ...")
+2876.             self.packetizer.set_inbound_compressor(compress_in())
+2877. 
+2878.     def _parse_ext_info(self, msg):
+2879.         # Packet is a count followed by that many key-string to possibly-bytes
+2880.         # pairs.
+2881.         extensions = {}
+2882.         for _ in range(msg.get_int()):
+2883.             name = msg.get_text()
+2884.             value = msg.get_string()
+2885.             extensions[name] = value
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `rg`
+
+**remote_version|server_version|OpenSSH**
+
+"remote_version|server_version|OpenSSH" in *.py (paramiko)
+
+<details>
+<summary>87 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/client.py:89:        keys from the user's local "known hosts" file, as used by OpenSSH,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/client.py:254:              - ``key_filename`` may contain OpenSSH public certificate paths
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/client.py:264:              - When OpenSSH-style public certificates exist that match an
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/win_openssh.py:35:class OpenSSHAgentConnection:
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/ed25519key.py:35:        Ed25519 key support was added to OpenSSH in version 6.5.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/ed25519key.py:75:        # OpenSSH moves to it, but for now this is just for Ed25519 keys.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:62:# Unified cipher table for OpenSSH-format private keys (openssh-key-v1).
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:212:        # Like OpenSSH, try modern/OpenSSH-specific key load first
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:367:        # Trim any cert suffix (but leave the -cert, as OpenSSH does)
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:371:        # Nuke any eg ECDSA suffix, OpenSSH does basically this too.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:408:        Modern fingerprint property designed to be comparable to OpenSSH.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:410:        Currently only does SHA256 (the OpenSSH default).
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:417:        cleaned = u(b64ed).strip().rstrip("=")  # yes, OpenSSH does this too!
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:654:        Read the new OpenSSH SSH2 private key format available
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:655:        since OpenSSH version 6.5
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:667:            raise SSHException("unexpected OpenSSH key header encountered")
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:735:                "OpenSSH private key file checkints do not match"
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:742:        Used to read new OpenSSH private key format.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:866:        # OpenSSH-compatible certificate - store full copy as .public_blob
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:886:        Supplement the private key contents with data loaded from an OpenSSH
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:916:# General construct for an OpenSSH style Public Key blob
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:924:    OpenSSH plain public key or OpenSSH signed public key (certificate).
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/pkey.py:990:        OpenSSH-style certificates 'are' their own network representation."
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_server.py:141:        self._send_server_version()
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:37:    Representation of an OpenSSH-style "known hosts" file.  Host keys can be
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:49:        Create a new HostKeys object, optionally loading keys from an OpenSSH
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:76:        Read a file of known SSH host keys, in the format used by OpenSSH.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:108:        Save host keys into a file, in the format used by OpenSSH.  The order
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:287:        Return a "hashed" form of the hostname, as used by OpenSSH when storing
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:316:    Representation of a line in an OpenSSH-style "known hosts" file.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:329:        format used by the OpenSSH known_hosts file. Fields are separated by a
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:336:        :param str line: a line from an OpenSSH known_hosts file
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/hostkeys.py:371:        Returns a string in OpenSSH known_hosts file format, or None if
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/packet.py:166:        :param etm: Set encrypt-then-mac from OpenSSH
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/packet.py:199:        :param etm: Set encrypt-then-mac from OpenSSH
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:199:    # ~= HostKeyAlgorithms in OpenSSH land
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:311:        # considered secure due to using SHA-1 for signatures. OpenSSH 8.8 no
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:399:            values are the same as in the OpenSSH code base and have been
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:508:        self.remote_version = ""
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:970:            as in the OpenSSH code base and have been battle tested.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:1054:            as in the OpenSSH code base and have been battle tested.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2376:        self.remote_version = buf
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/agent.py:47:# NOTE: RFC mildly confusing; while these flags are OR'd together, OpenSSH at
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/agent.py:240:            conn = win_openssh.OpenSSHAgentConnection()
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/agent.py:489:        # signatures, for reasons probably internal to OpenSSH's agent code,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:319:        # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:665:            # OpenSSH sends just one OID. It's the Kerveros V5 OID and that's
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py:937:        # The OpenSSH server is able to create a TGT with the delegated
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_si.py:200:            seeking the OpenSSH "POSIX rename" extension behavior should use
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gex.py:223:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gex.py:266:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_ecdh_nist.py:76:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_ecdh_nist.py:123:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_curve25519.py:77:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_curve25519.py:117:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:222:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:260:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:518:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:619:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/ssh_gss.py:128:        OpenSSH supports Kerberos V5 mechanism only for GSS-API authentication,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_group1.py:110:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_group1.py:133:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/channel.py:502:        This is only valid for an ssh-agent from OpenSSH !!!
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_strategy.py:5:``OpenSSHAuthStrategy`` class in `Fabric <https://fabfile.org>`_.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_strategy.py:153:# TODO re sources: is there anything in an OpenSSH config file that doesn't fit
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_strategy.py:270:        # types sent back" thing here as OpenSSH-client does, but that likely
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_strategy.py:271:        # wants to live in fabric.OpenSSHAuthStrategy as not all target servers
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_strategy.py:312:    # TODO: is there anything OpenSSH client does which _can't_ cleanly map to
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp.py:153:    def _send_server_version(self):
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:133:            server_version = self._send_version()
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:139:                server_version
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:150:        OpenSSH and should work adequately for both files transfers and
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:411:            seeking the OpenSSH "POSIX rename" extension behavior should use
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:829:            concurrent prefetch requests. Note: OpenSSH's sftp internally
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/common.py:241:# legal to accept a size much smaller, as OpenSSH client does as size 16384.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:49:    OpenSSH. Queries can be made via `lookup`. The format is described in
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:50:    OpenSSH's ``ssh_config`` man page. This class is provided primarily as a
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:51:    convenience to posix users (since the OpenSSH format is a de-facto
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:60:    # compatible across the board, e.g. OpenSSH 8.1 added %n to ProxyCommand.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:74:        Create a new OpenSSH config object.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:125:        Read an OpenSSH config from the given file object.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:187:        The host-matching rules of OpenSSH's ``ssh_config`` man page are used:
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:211:            get to OpenSSH's behavior around that particular option.
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:234:            # NOTE: OpenSSH manpage does not explicitly state this, but its
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:238:            # Overwrite HostName again here (this is also what OpenSSH does)
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:398:                # Like OpenSSH, we 'redirect' stdout but let stderr bubble up
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/config.py:479:            preserve as-strict-as-possible compatibility with OpenSSH, which
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 420-520)
+
+<details>
+<summary>101 lines</summary>
+
+```
+420. 
+421.             Keys should match the last word in the class' builtin algorithm
+422.             tuple attributes, such as ``"ciphers"`` to disable names within
+423.             ``_preferred_ciphers``; or ``"kex"`` to disable something defined
+424.             inside ``_preferred_kex``. Values should exactly match members of
+425.             the matching attribute.
+426. 
+427.             For example, if you need to disable
+428.             ``diffie-hellman-group16-sha512`` key exchange (perhaps because
+429.             your code talks to a server which implements it differently from
+430.             Paramiko), specify ``disabled_algorithms={"kex":
+431.             ["diffie-hellman-group16-sha512"]}``.
+432.         :param bool server_sig_algs:
+433.             Whether to send an extra message to compatible clients, in server
+434.             mode, with a list of supported pubkey algorithms. Default:
+435.             ``True``.
+436.         :param bool strict_kex:
+437.             Whether to advertise (and implement, if client also advertises
+438.             support for) a "strict kex" mode for safer handshaking. Default:
+439.             ``True``.
+440.         :param packetizer_class:
+441.             Which class to use for instantiating the internal packet handler.
+442.             Default: ``None`` (i.e.: use `Packetizer` as normal).
+443. 
+444.         .. versionchanged:: 1.15
+445.             Added the ``default_window_size`` and ``default_max_packet_size``
+446.             arguments.
+447.         .. versionchanged:: 1.15
+448.             Added the ``gss_kex`` and ``gss_deleg_creds`` kwargs.
+449.         .. versionchanged:: 2.6
+450.             Added the ``disabled_algorithms`` kwarg.
+451.         .. versionchanged:: 2.9
+452.             Added the ``server_sig_algs`` kwarg.
+453.         .. versionchanged:: 3.4
+454.             Added the ``strict_kex`` kwarg.
+455.         .. versionchanged:: 3.4
+456.             Added the ``packetizer_class`` kwarg.
+457.         """
+458.         self.active = False
+459.         self.hostname = None
+460.         self.server_extensions = {}
+461.         self.advertise_strict_kex = strict_kex
+462.         self.agreed_on_strict_kex = False
+463. 
+464.         # TODO: these two overrides on sock's type should go away sometime, too
+465.         # many ways to do it!
+466.         if isinstance(sock, str):
+467.             # convert "host:port" into (host, port)
+468.             hl = sock.split(":", 1)
+469.             self.hostname = hl[0]
+470.             if len(hl) == 1:
+471.                 sock = (hl[0], 22)
+472.             else:
+473.                 sock = (hl[0], int(hl[1]))
+474.         if type(sock) is tuple:
+475.             # connect to the given (host, port)
+476.             hostname, port = sock
+477.             self.hostname = hostname
+478.             reason = "No suitable address family"
+479.             addrinfos = socket.getaddrinfo(
+480.                 hostname, port, socket.AF_UNSPEC, socket.SOCK_STREAM
+481.             )
+482.             for family, socktype, proto, canonname, sockaddr in addrinfos:
+483.                 if socktype == socket.SOCK_STREAM:
+484.                     af = family
+485.                     # addr = sockaddr
+486.                     sock = socket.socket(af, socket.SOCK_STREAM)
+487.                     try:
+488.                         sock.connect((hostname, port))
+489.                     except socket.error as e:
+490.                         reason = str(e)
+491.                     else:
+492.                         break
+493.             else:
+494.                 raise SSHException(
+495.                     "Unable to connect to {}: {}".format(hostname, reason)
+496.                 )
+497.         # okay, normal socket-ish flow here...
+498.         threading.Thread.__init__(self)
+499.         self.daemon = True
+500.         self.sock = sock
+501.         # we set the timeout so we can check self.active periodically to
+502.         # see if we should bail. socket.timeout exception is never propagated.
+503.         self.sock.settimeout(self._active_check_timeout)
+504. 
+505.         # negotiated crypto parameters
+506.         self.packetizer = (packetizer_class or Packetizer)(sock)
+507.         self.local_version = "SSH-" + self._PROTO_ID + "-" + self._CLIENT_ID
+508.         self.remote_version = ""
+509.         self.local_cipher = self.remote_cipher = ""
+510.         self.local_kex_init = self.remote_kex_init = None
+511.         self.local_mac = self.remote_mac = None
+512.         self.local_compression = self.remote_compression = None
+513.         self.session_id = None
+514.         self.host_key_type = None
+515.         self.host_key = None
+516. 
+517.         # GSS-API / SSPI Key Exchange
+518.         self.use_gss_kex = gss_kex
+519.         # This will be set to True if GSS-API Key Exchange was performed
+520.         self.gss_kex_used = False
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 2520-2555)
+
+<details>
+<summary>36 lines</summary>
+
+```
+2520.             ("server lang", server_lang_list),
+2521.         ):
+2522.             if value == [""]:
+2523.                 value = ["<none>"]
+2524.             value = ", ".join(value)
+2525.             self._log(DEBUG, "{}: {}".format(prefix, value))
+2526.         self._log(DEBUG, "kex follows: {}".format(kex_follows))
+2527.         self._log(DEBUG, "=== Key exchange agreements ===")
+2528. 
+2529.         # Record, and strip out, ext-info and/or strict-kex non-algorithms
+2530.         self._remote_ext_info = None
+2531.         self._remote_strict_kex = None
+2532.         to_pop = []
+2533.         for i, algo in enumerate(kex_algo_list):
+2534.             if algo.startswith("ext-info-"):
+2535.                 self._remote_ext_info = algo
+2536.                 to_pop.insert(0, i)
+2537.             elif algo.startswith("kex-strict-"):
+2538.                 # NOTE: this is what we are expecting from the /remote/ end.
+2539.                 which = "c" if self.server_mode else "s"
+2540.                 expected = f"kex-strict-{which}-v00@openssh.com"
+2541.                 # Set strict mode if agreed.
+2542.                 self.agreed_on_strict_kex = (
+2543.                     algo == expected and self.advertise_strict_kex
+2544.                 )
+2545.                 self._log(
+2546.                     DEBUG, f"Strict kex mode: {self.agreed_on_strict_kex}"
+2547.                 )
+2548.                 to_pop.insert(0, i)
+2549.         for i in to_pop:
+2550.             kex_algo_list.pop(i)
+2551. 
+2552.         # CVE mitigation: expect zeroed-out seqno anytime we are performing kex
+2553.         # init phase, if strict mode was negotiated.
+2554.         if (
+2555.             self.agreed_on_strict_kex
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+I found the recent behavior shift: Paramiko now honors `server-sig-algs` for RSA certs unconditionally, but older OpenSSH servers still need the legacy `ssh-rsa-cert-v01@openssh.com` path even when that extension is present. I’m checking whether there’s already a version-detection helper before patching.
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `rg`
+
+**split\("_"\)|remote_version|version.*OpenSSH|OpenSSH_\d|server version**
+
+"split\("_"\)|remote_version|version.*OpenSSH|OpenSSH_\d|server version" in *.py (paramiko)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:508:        self.remote_version = ""
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2375:        # save this server version string for later
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py:2376:        self.remote_version = buf
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gex.py:223:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gex.py:266:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_ecdh_nist.py:76:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_ecdh_nist.py:123:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:222:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:260:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:518:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_gss.py:619:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/sftp_client.py:138:            "Opened sftp connection (server version {})".format(
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_curve25519.py:77:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_curve25519.py:117:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_group1.py:110:            self.transport.remote_version,
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/kex_group1.py:133:            self.transport.remote_version,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/transport.py (lines 2360-2395)
+
+<details>
+<summary>36 lines</summary>
+
+```
+2360.             else:
+2361.                 timeout = 2
+2362.             try:
+2363.                 buf = self.packetizer.readline(timeout)
+2364.             except ProxyCommandFailure:
+2365.                 raise
+2366.             except Exception as e:
+2367.                 raise SSHException(
+2368.                     "Error reading SSH protocol banner" + str(e)
+2369.                 )
+2370.             if buf[:4] == "SSH-":
+2371.                 break
+2372.             self._log(DEBUG, "Banner: " + buf)
+2373.         if buf[:4] != "SSH-":
+2374.             raise SSHException('Indecipherable protocol version "' + buf + '"')
+2375.         # save this server version string for later
+2376.         self.remote_version = buf
+2377.         self._log(DEBUG, "Remote version/idstring: {}".format(buf))
+2378.         # pull off any attached comment
+2379.         # NOTE: comment used to be stored in a variable and then...never used.
+2380.         # since 2003. ca 877cd974b8182d26fa76d566072917ea67b64e67
+2381.         i = buf.find(" ")
+2382.         if i >= 0:
+2383.             buf = buf[:i]
+2384.         # parse out version string and make sure it matches
+2385.         segs = buf.split("-", 2)
+2386.         if len(segs) < 3:
+2387.             raise SSHException("Invalid SSH banner")
+2388.         version = segs[1]
+2389.         client = segs[2]
+2390.         if version != "1.99" and version != "2.0":
+2391.             msg = "Incompatible version ({} instead of 2.0)"
+2392.             raise IncompatiblePeer(msg.format(version))
+2393.         msg = "Connected (version {}, client {})".format(version, client)
+2394.         self._log(INFO, msg)
+2395.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py.**
+
+/tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/rsakey.py (lines 1-140)
+
+<details>
+<summary>140 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. RSA keys.
+21. """
+22. 
+23. from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+24. from cryptography.hazmat.backends import default_backend
+25. from cryptography.hazmat.primitives import hashes, serialization
+26. from cryptography.hazmat.primitives.asymmetric import rsa, padding
+27. 
+28. from paramiko.message import Message
+29. from paramiko.pkey import PKey
+30. from paramiko.ssh_exception import SSHException
+31. 
+32. 
+33. class RSAKey(PKey):
+34.     """
+35.     Representation of an RSA key which can be used to sign and verify SSH2
+36.     data.
+37.     """
+38. 
+39.     name = "ssh-rsa"
+40.     HASHES = {
+41.         "ssh-rsa": hashes.SHA1,
+42.         "ssh-rsa-cert-v01@openssh.com": hashes.SHA1,
+43.         "rsa-sha2-256": hashes.SHA256,
+44.         "rsa-sha2-256-cert-v01@openssh.com": hashes.SHA256,
+45.         "rsa-sha2-512": hashes.SHA512,
+46.         "rsa-sha2-512-cert-v01@openssh.com": hashes.SHA512,
+47.     }
+48. 
+49.     def __init__(
+50.         self,
+51.         msg=None,
+52.         data=None,
+53.         filename=None,
+54.         password=None,
+55.         key=None,
+56.         file_obj=None,
+57.     ):
+58.         self.key = None
+59.         self.public_blob = None
+60.         if file_obj is not None:
+61.             self._from_private_key(file_obj, password)
+62.             return
+63.         if filename is not None:
+64.             self._from_private_key_file(filename, password)
+65.             return
+66.         if (msg is None) and (data is not None):
+67.             msg = Message(data)
+68.         if key is not None:
+69.             self.key = key
+70.         else:
+71.             self._check_type_and_load_cert(
+72.                 msg=msg,
+73.                 # NOTE: this does NOT change when using rsa2 signatures; it's
+74.                 # purely about key loading, not exchange or verification
+75.                 key_type=self.name,
+76.                 cert_type="ssh-rsa-cert-v01@openssh.com",
+77.             )
+78.             self.key = rsa.RSAPublicNumbers(
+79.                 e=msg.get_mpint(), n=msg.get_mpint()
+80.             ).public_key(default_backend())
+81. 
+82.     @classmethod
+83.     def identifiers(cls):
+84.         return list(cls.HASHES.keys())
+85. 
+86.     @property
+87.     def size(self):
+88.         return self.key.key_size
+89. 
+90.     @property
+91.     def public_numbers(self):
+92.         if isinstance(self.key, rsa.RSAPrivateKey):
+93.             return self.key.private_numbers().public_numbers
+94.         else:
+95.             return self.key.public_numbers()
+96. 
+97.     def asbytes(self):
+98.         m = Message()
+99.         m.add_string(self.name)
+100.         m.add_mpint(self.public_numbers.e)
+101.         m.add_mpint(self.public_numbers.n)
+102.         return m.asbytes()
+103. 
+104.     def __str__(self):
+105.         # NOTE: see #853 to explain some legacy behavior.
+106.         # TODO 4.0: replace with a nice clean fingerprint display or something
+107.         return self.asbytes().decode("utf8", errors="ignore")
+108. 
+109.     @property
+110.     def _fields(self):
+111.         return (self.get_name(), self.public_numbers.e, self.public_numbers.n)
+112. 
+113.     def get_name(self):
+114.         return self.name
+115. 
+116.     def get_bits(self):
+117.         return self.size
+118. 
+119.     def can_sign(self):
+120.         return isinstance(self.key, rsa.RSAPrivateKey)
+121. 
+122.     def sign_ssh_data(self, data, algorithm=None):
+123.         if algorithm is None:
+124.             algorithm = self.name
+125.         sig = self.key.sign(
+126.             data,
+127.             padding=padding.PKCS1v15(),
+128.             # HASHES being just a map from long identifier to either SHA1 or
+129.             # SHA256 - cert'ness is not truly relevant.
+130.             algorithm=self.HASHES[algorithm](),
+131.         )
+132.         m = Message()
+133.         # And here again, cert'ness is irrelevant, so it is stripped out.
+134.         m.add_string(algorithm.replace("-cert-v01@openssh.com", ""))
+135.         m.add_string(sig)
+136.         return m
+137. 
+138.     def verify_ssh_sig(self, data, msg):
+139.         sig_algorithm = msg.get_text()
+140.         if sig_algorithm not in self.HASHES:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### 💬 Copilot
+
+I have the root cause: the old compatibility fallback only triggers when `server-sig-algs` is missing, but OpenSSH 7.7 can still advertise that extension while requiring `ssh-rsa` for RSA certificates. I’m patching the auth handler to keep that legacy special case version-aware.
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py\n@@\n     def _choose_fallback_pubkey_algorithm(self, key_type, my_algos):\n         # Fallback: first one in our (possibly tweaked by caller) list\n         pubkey_algo = my_algos[0]\n         msg = \"Server did not send a server-sig-algs list; defaulting to our first preferred algo ({!r})\"  # noqa\n@@\n         )\n         return pubkey_algo\n \n+    def _server_uses_legacy_openssh_rsa_certs(self):\n+        remote_version = self.transport.remote_version\n+        if \"OpenSSH_\" not in remote_version:\n+            return False\n+        version = remote_version.split(\"OpenSSH_\", 1)[1].split(\" \", 1)[0]\n+        parts = []\n+        for chunk in version.split(\".\"):\n+            digits = \"\"\n+            for char in chunk:\n+                if not char.isdigit():\n+                    break\n+                digits += char\n+            if not digits:\n+                break\n+            parts.append(int(digits))\n+        if len(parts) < 2:\n+            return False\n+        return tuple(parts[:2]) <= (7, 7)\n+\n     def _finalize_pubkey_algorithm(self, key_type):\n         # Short-circuit for non-RSA keys\n         if \"rsa\" not in key_type:\n             return key_type\n@@\n         # send the server-sig-algs extension, fall back to the original\n         # ssh-rsa-cert-v01@openssh.com algorithm. Servers that don't\n         # advertise server-sig-algs (e.g. OpenSSH <= 7.7) won't support\n         # rsa-sha2 family signature algorithms for certs, and in tandem\n         # with various server bugs it's impossible to fit this into the\n@@\n         server_algo_str = u(\n             self.transport.server_extensions.get(\"server-sig-algs\", b(\"\"))\n         )\n-        if key_type.endswith(\"-cert-v01@openssh.com\") and not server_algo_str:\n+        if key_type.endswith(\"-cert-v01@openssh.com\") and (\n+            not server_algo_str\n+            or self._server_uses_legacy_openssh_rsa_certs()\n+        ):\n             pubkey_algo = \"ssh-rsa-cert-v01@openssh.com\"\n             self.transport._agreed_pubkey_algorithm = pubkey_algo\n             self._log(\n                 DEBUG,\n-                \"No server-sig-algs + RSA cert = forcing ssh-rsa!\",\n+                \"Legacy OpenSSH RSA cert compatibility = forcing ssh-rsa!\",\n             )\n             self._log(\n                 DEBUG, \"Agreed upon {!r} pubkey algorithm\".format(pubkey_algo)\n             )\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo/paramiko/auth_handler.py
+```
+
+
+---
+
+<sub>⏱️ 3m 10s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest in container**
+
+$ docker exec bugbash-334f8810 bash -c "cd /repo && python3 -m pytest tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 -xvs && python3 -m pytest"
+
+<details>
+<summary>133 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... [404.8018455505371]	DEBUG:paramiko.transport:starting thread (client mode): 0x705c2f10
+[405.03716468811035]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[413.3000373840332]	DEBUG:paramiko.transport:starting thread (server mode): 0x705de220
+[413.5751724243164]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-OpenSSH_7.7
+[413.7225151062012]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-paramiko_4.0.0
+[413.81382942199707]	DEBUG:paramiko.transport:Remote version/idstring: SSH-2.0-OpenSSH_7.7
+[413.97953033447266]	INFO:paramiko.transport:Connected (version 2.0, client paramiko_4.0.0)
+[414.08777236938477]	INFO:paramiko.transport:Connected (version 2.0, client OpenSSH_7.7)
+[415.0979518890381]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[415.19665718078613]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, ext-info-c, kex-strict-c-v00@openssh.com
+[415.2567386627197]	DEBUG:paramiko.transport:server key: ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384, ecdsa-sha2-nistp521, rsa-sha2-512, rsa-sha2-256, ssh-rsa-cert-v01@openssh.com, ssh-ed25519-cert-v01@openssh.com, ecdsa-sha2-nistp256-cert-v01@openssh.com, ecdsa-sha2-nistp384-cert-v01@openssh.com, ecdsa-sha2-nistp521-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com
+[415.33708572387695]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[415.42553901672363]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[415.50302505493164]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[415.59290885925293]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[415.6818389892578]	DEBUG:paramiko.transport:client compress: none
+[415.7595634460449]	DEBUG:paramiko.transport:server compress: none
+[415.83728790283203]	DEBUG:paramiko.transport:client lang: <none>
+[415.9204959869385]	DEBUG:paramiko.transport:server lang: <none>
+[416.0137176513672]	DEBUG:paramiko.transport:kex follows: False
+[416.0897731781006]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[416.1875247955322]	DEBUG:paramiko.transport:Strict kex mode: True
+[416.3050651550293]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[416.43762588500977]	DEBUG:paramiko.transport:HostKey: ssh-rsa
+[416.5477752685547]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[416.6719913482666]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[416.7771339416504]	DEBUG:paramiko.transport:Compression: none
+[416.8679714202881]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[417.07801818847656]	DEBUG:paramiko.transport:=== Key exchange possibilities ===
+[417.4985885620117]	DEBUG:paramiko.transport:kex algos: curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256, diffie-hellman-group14-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1, kex-strict-s-v00@openssh.com
+[417.5891876220703]	DEBUG:paramiko.transport:server key: ecdsa-sha2-nistp256, rsa-sha2-512, rsa-sha2-256, ssh-rsa
+[417.6671504974365]	DEBUG:paramiko.transport:client encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[417.74725914001465]	DEBUG:paramiko.transport:server encrypt: aes128-ctr, aes192-ctr, aes256-ctr, aes128-cbc, aes192-cbc, aes256-cbc, 3des-cbc, aes128-gcm@openssh.com, aes256-gcm@openssh.com
+[417.8881645202637]	DEBUG:paramiko.transport:client mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[417.9728031158447]	DEBUG:paramiko.transport:server mac: hmac-sha2-256, hmac-sha2-512, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1, hmac-md5, hmac-sha1-96, hmac-md5-96
+[418.0483818054199]	DEBUG:paramiko.transport:client compress: none
+[418.12920570373535]	DEBUG:paramiko.transport:server compress: none
+[418.2138442993164]	DEBUG:paramiko.transport:client lang: <none>
+[418.2898998260498]	DEBUG:paramiko.transport:server lang: <none>
+[418.37120056152344]	DEBUG:paramiko.transport:kex follows: False
+[418.46609115600586]	DEBUG:paramiko.transport:=== Key exchange agreements ===
+[418.55812072753906]	DEBUG:paramiko.transport:Strict kex mode: True
+[418.6685085296631]	DEBUG:paramiko.transport:Kex: curve25519-sha256@libssh.org
+[418.7808036804199]	DEBUG:paramiko.transport:HostKey: ssh-rsa
+[418.88928413391113]	DEBUG:paramiko.transport:Cipher: aes128-ctr
+[418.9910888671875]	DEBUG:paramiko.transport:MAC: hmac-sha2-256
+[419.0866947174072]	DEBUG:paramiko.transport:Compression: none
+[419.16370391845703]	DEBUG:paramiko.transport:=== End of kex handshake ===
+[456.5472602844238]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[456.7527770996094]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[457.80181884765625]	DEBUG:paramiko.transport:Resetting outbound seqno after NEWKEYS due to strict mode
+[457.95297622680664]	DEBUG:paramiko.transport:kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
+[458.4033489227295]	DEBUG:paramiko.transport:Switch to new keys ...
+[458.6615562438965]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[459.02299880981445]	DEBUG:paramiko.transport:Switch to new keys ...
+[459.26856994628906]	DEBUG:paramiko.transport:Resetting inbound seqno after NEWKEYS due to strict mode
+[466.5262699127197]	DEBUG:paramiko.transport:Trying discovered key b'60733844cb5186657fdedaa22b5a57d5' in /repo/tests/_support/rsa.key
+[466.8402671813965]	DEBUG:paramiko.transport:Adding public certificate /repo/tests/_support/rsa.key-cert.pub
+[467.5779342651367]	DEBUG:paramiko.transport:Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa'}
+[507.73119926452637]	DEBUG:paramiko.transport:userauth is OK
+[507.8713893890381]	DEBUG:paramiko.transport:Finalizing pubkey algorithm for key of type 'ssh-rsa-cert-v01@openssh.com'
+[507.98988342285156]	DEBUG:paramiko.transport:Legacy OpenSSH RSA cert compatibility = forcing ssh-rsa!
+[508.0702304840088]	DEBUG:paramiko.transport:Agreed upon 'ssh-rsa-cert-v01@openssh.com' pubkey algorithm
+[508.85581970214844]	DEBUG:paramiko.transport:Auth request (type=publickey) service=ssh-connection, username=somecertuser
+[509.2642307281494]	INFO:paramiko.transport:Auth granted (publickey).
+[509.6168518066406]	INFO:paramiko.transport:Authentication (publickey) successful!
+[510.0259780883789]	DEBUG:paramiko.transport:[chan 0] Max packet in: 32768 bytes
+[510.4341506958008]	DEBUG:paramiko.transport:[chan 0] Max packet in: 32768 bytes
+[510.540246963501]	DEBUG:paramiko.transport:[chan 0] Max packet out: 32768 bytes
+[510.6852054595947]	DEBUG:paramiko.transport:Secsh channel 0 (session) opened.
+[510.9105110168457]	DEBUG:paramiko.transport:[chan 0] Max packet out: 32768 bytes
+[511.0054016113281]	DEBUG:paramiko.transport:Secsh channel 0 opened.
+[511.4774703979492]	DEBUG:paramiko.transport:[chan 0] Sesch channel 0 request ok
+[511.7371082305908]	DEBUG:paramiko.transport:[chan 0] EOF sent (0)
+[551.978349685669]	DEBUG:paramiko.transport:[chan 0] EOF received (0)
+[552.257776260376]	DEBUG:paramiko.transport:[chan 0] EOF sent (0)
+[552.6158809661865]	DEBUG:paramiko.transport:Dropping user packet because connection is dead.
+[553.0111789703369]	DEBUG:paramiko.transport:[chan 0] EOF received (0)
+[553.1971454620361]	DEBUG:paramiko.transport:EOF in transport thread
+collected 1 item
+
+SSHClient
+
+    old openssh needs ssh rsa for certs not rsa sha2
+
+============================== 1 passed in 0.18s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pytest.ini
+testpaths: tests
+plugins: xdist-3.8.0, relaxed-2.0.2
+collected 560 items
+
+tests/agent.py ........                                                  [  1%]
+tests/pkey.py .......                                                    [  2%]
+tests/agent.py ....                                                      [  3%]
+tests/pkey.py .......                                                    [  4%]
+tests/agent.py ....                                                      [  5%]
+tests/pkey.py .......                                                    [  6%]
+tests/agent.py ........                                                  [  8%]
+tests/auth.py ..................................................         [ 16%]
+tests/pkey.py ..............                                             [ 19%]
+tests/test_buffered_pipe.py ....                                         [ 20%]
+tests/test_channelfile.py ...........                                    [ 22%]
+tests/test_client.py ..ss...............s..........s.........            [ 29%]
+tests/test_config.py ................................................... [ 38%]
+.s........ssssss.....................................................    [ 50%]
+tests/test_file.py ...........s...                                       [ 53%]
+tests/test_gssapi.py sss                                                 [ 53%]
+tests/test_hostkeys.py ............                                      [ 56%]
+tests/test_kex.py ..................                                     [ 59%]
+tests/test_kex_gss.py ss                                                 [ 59%]
+tests/test_message.py .....                                              [ 60%]
+tests/test_packetizer.py ...                                             [ 61%]
+tests/test_pkey.py .....s...................................             [ 68%]
+tests/test_proxy.py ...........                                          [ 70%]
+tests/test_sftp.py ...........s....................s.s.s.                [ 77%]
+tests/test_sftp_big.py ...........                                       [ 79%]
+tests/test_ssh_exception.py .........                                    [ 80%]
+tests/test_ssh_gss.py ss                                                 [ 81%]
+tests/test_transport.py ...s...................................s........ [ 89%]
+....................................................                     [ 98%]
+tests/test_util.py ......                                                [100%][81780.15232086182]	DEBUG:paramiko.transport:EOF in transport thread
+[81780.64203262329]	DEBUG:paramiko.transport:EOF in transport thread
+[81781.08954429626]	DEBUG:paramiko.transport:EOF in transport thread
+[81815.09923934937]	DEBUG:paramiko.transport:EOF in transport thread
+[81815.30928611755]	DEBUG:paramiko.transport:EOF in transport thread
+[81848.0978012085]	DEBUG:paramiko.transport:EOF in transport thread
+
+
+================== 534 passed, 26 skipped in 81.27s (0:01:21) ==================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 19s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__paramiko__feature-added-in-paramiko__logic-algorithm__a5a362e3_gpt-5.4_zp1g1g1b/repo && git --no-pager diff -- paramiko/auth_handler.py
+
+<details>
+<summary>48 lines</summary>
+
+```diff
+diff --git a/paramiko/auth_handler.py b/paramiko/auth_handler.py
+index c052798..608ea3d 100644
+--- a/paramiko/auth_handler.py
++++ b/paramiko/auth_handler.py
+@@ -303,6 +303,25 @@ class AuthHandler:
+         )
+         return pubkey_algo
+ 
++    def _server_uses_legacy_openssh_rsa_certs(self):
++        remote_version = self.transport.remote_version
++        if "OpenSSH_" not in remote_version:
++            return False
++        version = remote_version.split("OpenSSH_", 1)[1].split(" ", 1)[0]
++        parts = []
++        for chunk in version.split("."):
++            digits = ""
++            for char in chunk:
++                if not char.isdigit():
++                    break
++                digits += char
++            if not digits:
++                break
++            parts.append(int(digits))
++        if len(parts) < 2:
++            return False
++        return tuple(parts[:2]) <= (7, 7)
++
+     def _finalize_pubkey_algorithm(self, key_type):
+         # Short-circuit for non-RSA keys
+         if "rsa" not in key_type:
+@@ -323,12 +342,15 @@ class AuthHandler:
+         server_algo_str = u(
+             self.transport.server_extensions.get("server-sig-algs", b(""))
+         )
+-        if key_type.endswith("-cert-v01@openssh.com") and not server_algo_str:
++        if key_type.endswith("-cert-v01@openssh.com") and (
++            not server_algo_str
++            or self._server_uses_legacy_openssh_rsa_certs()
++        ):
+             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
+             self.transport._agreed_pubkey_algorithm = pubkey_algo
+             self._log(
+                 DEBUG,
+-                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
++                "Legacy OpenSSH RSA cert compatibility = forcing ssh-rsa!",
+             )
+             self._log(
+                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 39s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `paramiko/auth_handler.py`: RSA certificate auth now keeps using `ssh-rsa-cert-v01@openssh.com` for legacy OpenSSH servers (`\<= 7.7`), even if they advertise `server-sig-algs`. That restores the old compatibility behavior without changing normal RSA SHA-2 negotiation for newer servers.
+
+**Patch**
+```diff
+diff --git a/paramiko/auth_handler.py b/paramiko/auth_handler.py
+index c052798..608ea3d 100644
+--- a/paramiko/auth_handler.py
++++ b/paramiko/auth_handler.py
+@@ -303,6 +303,25 @@ class AuthHandler:
+         )
+         return pubkey_algo
+ 
++    def _server_uses_legacy_openssh_rsa_certs(self):
++        remote_version = self.transport.remote_version
++        if "OpenSSH_" not in remote_version:
++            return False
++        version = remote_version.split("OpenSSH_", 1)[1].split(" ", 1)[0]
++        parts = []
++        for chunk in version.split("."):
++            digits = ""
++            for char in chunk:
++                if not char.isdigit():
++                    break
++                digits += char
++            if not digits:
++                break
++            parts.append(int(digits))
++        if len(parts) \< 2:
++            return False
++        return tuple(parts[:2]) \<= (7, 7)
++
+     def _finalize_pubkey_algorithm(self, key_type):
+         # Short-circuit for non-RSA keys
+         if "rsa" not in key_type:
+@@ -323,12 +342,15 @@ class AuthHandler:
+         server_algo_str = u(
+             self.transport.server_extensions.get("server-sig-algs", b(""))
+         )
+-        if key_type.endswith("-cert-v01@openssh.com") and not server_algo_str:
++        if key_type.endswith("-cert-v01@openssh.com") and (
++            not server_algo_str
++            or self._server_uses_legacy_openssh_rsa_certs()
++        ):
+             pubkey_algo = "ssh-rsa-cert-v01@openssh.com"
+             self.transport._agreed_pubkey_algorithm = pubkey_algo
+             self._log(
+                 DEBUG,
+-                "No server-sig-algs + RSA cert = forcing ssh-rsa!",
++                "Legacy OpenSSH RSA cert compatibility = forcing ssh-rsa!",
+             )
+             self._log(
+                 DEBUG, "Agreed upon {!r} pubkey algorithm".format(pubkey_algo)
+```
+
+The targeted regression now passes, and the full test suite completed successfully (`534 passed, 26 skipped`).
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
